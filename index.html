@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motoréducteur TP - SI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #FFFFFF 100%);
+            
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 2000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #1e3a8a;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+        }
+        .panel {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .panel h2 {
+            color: #334155;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .slider-group {
+            margin-bottom: 20px;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: #475569;
+        }
+        .slider-value {
+            font-weight: bold;
+            color: #2563eb;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: none;
+        }
+        .info-box {
+            background: #dbeafe;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #1e40af;
+        }
+        .image-upload {
+            margin-top: 15px;
+        }
+        .upload-btn {
+            width: 100%;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .upload-btn:hover {
+            background: #1d4ed8;
+        }
+        .image-container {
+            margin-top: 15px;
+            min-height: 250px;
+            background: #e5e7eb;
+            border: 2px solid #9ca3af;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .image-container img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+        .placeholder-text {
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .chart-title {
+            text-align: center;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: 300px !important;
+        }
+        .system-info {
+            font-size: 0.9em;
+            color: #475569;
+            line-height: 1.8;
+        }
+        .system-info p {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Motoréducteur TP - SI</h1>
+        
+        <div class="main-grid">
+            <!-- Colonne gauche -->
+            <div>
+                <!-- Paramètres -->
+                <div class="panel">
+                    <h2>🔧 Paramètres du Système</h2>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Tension U [V]</span>
+                            <span class="slider-value" id="val-U">9.0</span>
+                        </div>
+                        <input type="range" id="U" min="6" max="20" step="0.1" value="12">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Résistance d'armature [Ω]</span>
+                            <span class="slider-value" id="val-Ra">5.0</span>
+                        </div>
+                        <input type="range" id="Ra" min="2" max="10" step="0.1" value="5">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Ke = constante de vitesse [V/(rad/s)]</span>
+							
+							<span>Kt = constante de couple [N·m/A]</span>
+                            <span class="slider-value" id="val-K">0.05000</span>
+                        </div>
+                        <input type="range" id="K" min="0.01" max="0.2" step="0.001" value="0.05">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Rapport du Réducteur [R]</span>
+                            <span class="slider-value" id="val-i">20</span>
+                        </div>
+                        <input type="range" id="i" min="2" max="100" step="1" value="20">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Frottement visqueux [N·m·s/rad]</span>
+                            <span class="slider-value" id="val-bf">0.00010</span>
+                        </div>
+                        <input type="range" id="bf" min="0.00001" max="0.001" step="0.00001" value="0.0001">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Masse m [kg]</span>
+                            <span class="slider-value" id="val-m">0.30</span>
+                        </div>
+                        <input type="range" id="m" min="0" max="3" step="0.01" value="0.3">
+                    </div>
+                    
+                    <div class="info-box" id="rendement-info">
+                        η (m=0.30kg) = 0.0% (Grande poulie)
+                    </div>
+                </div>
+                
+                <!-- Image du banc -->
+                <div class="panel" style="margin-top: 20px;">
+                    <h2>Banc Expérimental</h2>
+                    <div class="system-info">
+                        <p>• Motoréducteur DC</p>
+                        <p>• Poulie double (Ø 6cm / 12cm)</p>
+                        <p>• Ficelle + Masse variable (0-3 kg)</p>
+                        <p>• Mesure du rendement</p>
+                    </div>
+                    
+                    <div class="image-upload">
+                        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                            📁 Charger Image
+                        </button>
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                    </div>
+                    
+                    <div class="image-container" id="imageContainer">
+                        <span class="placeholder-text">Aucune image chargée</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Colonne droite - Graphiques -->
+            <div>
+                <div class="panel">
+                    <h2 style="text-align: center; font-size: 1.3em;">📊 Résultats de Simulation</h2>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-title">Rendement en fonction de la charge</div>
+                    <canvas id="chartRendement"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-title">Puissance électrique consommée</div>
+                    <canvas id="chartPelec"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-title">Puissance mécanique utile</div>
+                    <canvas id="chartPmeca"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script>
+        // Constantes
+        const d_petit = 0.06;
+        const d_grand = 0.12;
+        const g = 9.81;
+        
+        // Fonction de calcul du rendement AVEC LIMITES STRICTES
+        function calculRendement(masse, d, U, Ra, K, i, bf) {
+            if (masse < 0.01) return { eta: 0, Pelec: 0, Pmeca: 0 };
+            
+            const Tr = masse * g * (d / 2) / i;
+            const a = K + (Ra * bf / K);
+            const b = (Ra * Tr / K) - U;
+            
+            if (Math.abs(a) < 1e-10) return { eta: 0, Pelec: 0, Pmeca: 0 };
+            
+            let omega = -b / a;
+            if (omega < 0 || omega > 500) return { eta: 0, Pelec: 0, Pmeca: 0 };
+            
+            const Ia = (Tr + bf * omega) / K;
+            if (Ia < 0 || Ia > 50) return { eta: 0, Pelec: 0, Pmeca: 0 };
+            
+            const v = omega * (d / 2) / i;
+            const Pelec = Math.min(U * Ia, 45);
+            const Pmeca = Math.min(masse * g * v, 25);
+            const eta = Pelec > 1e-6 ? Math.min(100 * Pmeca / Pelec, 100) : 0;
+            
+            return { 
+                eta: Math.max(0, eta), 
+                Pelec: Math.max(0, Pelec), 
+                Pmeca: Math.max(0, Pmeca) 
+            };
+        }
+        
+        // Générer les données
+        function generateData() {
+            const U = parseFloat(document.getElementById('U').value);
+            const Ra = parseFloat(document.getElementById('Ra').value);
+            const K = parseFloat(document.getElementById('K').value);
+            const i = parseFloat(document.getElementById('i').value);
+            const bf = parseFloat(document.getElementById('bf').value);
+            
+            const masses = [];
+            const etaPetit = [];
+            const etaGrand = [];
+            const pelecPetit = [];
+            const pelecGrand = [];
+            const pmecaPetit = [];
+            const pmecaGrand = [];
+            
+            for (let m = 0.05; m <= 3.0; m += 0.04) {
+                const resPetit = calculRendement(m, d_petit, U, Ra, K, i, bf);
+                const resGrand = calculRendement(m, d_grand, U, Ra, K, i, bf);
+                
+                masses.push(m.toFixed(2));
+                etaPetit.push(resPetit.eta);
+                etaGrand.push(resGrand.eta);
+                pelecPetit.push(resPetit.Pelec);
+                pelecGrand.push(resGrand.Pelec);
+                pmecaPetit.push(resPetit.Pmeca);
+                pmecaGrand.push(resGrand.Pmeca);
+            }
+            
+            return { masses, etaPetit, etaGrand, pelecPetit, pelecGrand, pmecaPetit, pmecaGrand };
+        }
+        
+        // Créer les graphiques
+        let chartRendement, chartPelec, chartPmeca;
+        
+        function initCharts() {
+            const data = generateData();
+            
+            // Configuration commune pour bloquer les échelles
+            Chart.defaults.scales.linear.min = 0;
+            Chart.defaults.animation = false;
+            
+            // Graphique Rendement
+            const ctxRendement = document.getElementById('chartRendement').getContext('2d');
+            chartRendement = new Chart(ctxRendement, {
+                type: 'line',
+                data: {
+                    labels: data.masses,
+                    datasets: [
+                        {
+                            label: 'Petite poulie (Ø 6cm)',
+                            data: data.etaPetit,
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Grande poulie (Ø 12cm)',
+                            data: data.etaGrand,
+                            borderColor: '#dc2626',
+                            backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    },
+                    scales: {
+                        y: { 
+                            title: { display: true, text: 'Rendement η [%]' },
+                            min: 0,
+                            max: 100,
+                            ticks: { stepSize: 10 }
+                        }
+                    }
+                }
+            });
+            
+            // Graphique Puissance électrique
+            const ctxPelec = document.getElementById('chartPelec').getContext('2d');
+            chartPelec = new Chart(ctxPelec, {
+                type: 'line',
+                data: {
+                    labels: data.masses,
+                    datasets: [
+                        {
+                            label: 'Pelec Petite poulie',
+                            data: data.pelecPetit,
+                            borderColor: '#2563eb',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Pelec Grande poulie',
+                            data: data.pelecGrand,
+                            borderColor: '#dc2626',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    },
+                    scales: {
+                        y: { 
+                            title: { display: true, text: 'Puissance Électrique [W]' },
+                            min: 0,
+                            max: 50,
+                            ticks: { stepSize: 5 }
+                        }
+                    }
+                }
+            });
+            
+            // Graphique Puissance mécanique
+            const ctxPmeca = document.getElementById('chartPmeca').getContext('2d');
+            chartPmeca = new Chart(ctxPmeca, {
+                type: 'line',
+                data: {
+                    labels: data.masses,
+                    datasets: [
+                        {
+                            label: 'Pmeca Petite poulie',
+                            data: data.pmecaPetit,
+                            borderColor: '#2563eb',
+                            borderWidth: 2,
+                            borderDash: [2, 2],
+                            tension: 0.4,
+                            pointRadius: 0
+                        },
+                        {
+                            label: 'Pmeca Grande poulie',
+                            data: data.pmecaGrand,
+                            borderColor: '#dc2626',
+                            borderWidth: 2,
+                            borderDash: [2, 2],
+                            tension: 0.4,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    },
+                    scales: {
+                        y: { 
+                            title: { display: true, text: 'Puissance Mécanique [W]' },
+                            min: 0,
+                            max: 30,
+                            ticks: { stepSize: 3 }
+                        }
+                    }
+                }
+            });
+            
+            updateCurrentPoint();
+        }
+        
+        function updateCharts() {
+            const data = generateData();
+            
+            // Mise à jour SANS réinitialiser les options
+            chartRendement.data.datasets[0].data = data.etaPetit;
+            chartRendement.data.datasets[1].data = data.etaGrand;
+            chartRendement.update('none');
+            
+            chartPelec.data.datasets[0].data = data.pelecPetit;
+            chartPelec.data.datasets[1].data = data.pelecGrand;
+            chartPelec.update('none');
+            
+            chartPmeca.data.datasets[0].data = data.pmecaPetit;
+            chartPmeca.data.datasets[1].data = data.pmecaGrand;
+            chartPmeca.update('none');
+            
+            updateCurrentPoint();
+        }
+        
+        function updateCurrentPoint() {
+            const U = parseFloat(document.getElementById('U').value);
+            const Ra = parseFloat(document.getElementById('Ra').value);
+            const K = parseFloat(document.getElementById('K').value);
+            const i = parseFloat(document.getElementById('i').value);
+            const bf = parseFloat(document.getElementById('bf').value);
+            const m = parseFloat(document.getElementById('m').value);
+            
+            const resGrand = calculRendement(m, d_grand, U, Ra, K, i, bf);
+            document.getElementById('rendement-info').textContent = 
+                `η (m=${m.toFixed(2)}kg) = ${resGrand.eta.toFixed(1)}% (Grande poulie)`;
+        }
+        
+        // Event listeners pour les sliders
+        const sliders = ['U', 'Ra', 'K', 'i', 'bf', 'm'];
+        sliders.forEach(id => {
+            const slider = document.getElementById(id);
+            const valueDisplay = document.getElementById('val-' + id);
+            
+            slider.addEventListener('input', function() {
+                const val = parseFloat(this.value);
+                const step = parseFloat(this.step);
+                const decimals = step < 0.01 ? 5 : step < 1 ? 2 : 0;
+                valueDisplay.textContent = val.toFixed(decimals);
+                
+                if (id === 'm') {
+                    updateCurrentPoint();
+                } else {
+                    updateCharts();
+                }
+            });
+        });
+        
+        // Gestion du chargement d'image
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const container = document.getElementById('imageContainer');
+                    container.innerHTML = `<img src="${event.target.result}" alt="Banc expérimental">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Initialiser les graphiques au chargement
+        window.addEventListener('load', initCharts);
+    </script>
+</body>
+</html>
