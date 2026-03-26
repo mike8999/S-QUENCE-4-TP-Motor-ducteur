@@ -1,560 +1,978 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Motoréducteur TP - SI</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #000000 0%, #FFFFFF 100%);
-            
-            min-height: 100vh;
-        }
-        .container {
-            max-width: 2000px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-        }
-        h1 {
-            text-align: center;
-            color: #1e3a8a;
-            margin-bottom: 30px;
-            font-size: 2em;
-        }
-        .main-grid {
-            display: grid;
-            grid-template-columns: 400px 1fr;
-            gap: 30px;
-        }
-        .panel {
-            background: #f8fafc;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .panel h2 {
-            color: #334155;
-            font-size: 1.2em;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #e2e8f0;
-        }
-        .slider-group {
-            margin-bottom: 20px;
-        }
-        .slider-label {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-            font-size: 0.9em;
-            color: #475569;
-        }
-        .slider-value {
-            font-weight: bold;
-            color: #2563eb;
-        }
-        input[type="range"] {
-            width: 100%;
-            height: 8px;
-            border-radius: 5px;
-            background: #e2e8f0;
-            outline: none;
-            -webkit-appearance: none;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #2563eb;
-            cursor: pointer;
-        }
-        input[type="range"]::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #2563eb;
-            cursor: pointer;
-            border: none;
-        }
-        .info-box {
-            background: #dbeafe;
-            border: 2px solid #3b82f6;
-            border-radius: 8px;
-            padding: 12px;
-            margin-top: 15px;
-            text-align: center;
-            font-weight: bold;
-            color: #1e40af;
-        }
-        .image-upload {
-            margin-top: 15px;
-        }
-        .upload-btn {
-            width: 100%;
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 1em;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        .upload-btn:hover {
-            background: #1d4ed8;
-        }
-        .image-container {
-            margin-top: 15px;
-            min-height: 250px;
-            background: #e5e7eb;
-            border: 2px solid #9ca3af;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .image-container img {
-            max-width: 100%;
-            max-height: 400px;
-            object-fit: contain;
-        }
-        .placeholder-text {
-            color: #6b7280;
-            font-size: 0.9em;
-        }
-        .chart-container {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .chart-title {
-            text-align: center;
-            font-weight: bold;
-            color: #1e293b;
-            margin-bottom: 15px;
-            font-size: 1.1em;
-        }
-        canvas {
-            display: block;
-            max-width: 100%;
-            height: 300px !important;
-        }
-        .system-info {
-            font-size: 0.9em;
-            color: #475569;
-            line-height: 1.8;
-        }
-        .system-info p {
-            margin-bottom: 5px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motoréducteur DC — TP Sciences de l'Ingénieur</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:       #0a0e1a;
+    --panel:    #111827;
+    --card:     #1a2235;
+    --border:   #243048;
+    --accent:   #00d4ff;
+    --accent2:  #ff6b35;
+    --accent3:  #7fff6b;
+    --text:     #e2e8f0;
+    --muted:    #64748b;
+    --warn:     #fbbf24;
+    --danger:   #f87171;
+    --font:     'Exo 2', sans-serif;
+    --mono:     'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,212,255,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(255,107,53,0.05) 0%, transparent 60%);
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(17,24,39,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .header-logo {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: #000;
+    letter-spacing: -1px; font-family: var(--mono);
+  }
+  .header-title { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+  .header-subtitle { font-size: 11px; color: var(--muted); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+  .header-badge {
+    padding: 4px 12px; border-radius: 20px;
+    background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3);
+    font-size: 11px; font-weight: 600; color: var(--accent);
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  /* ── LAYOUT ── */
+  .app-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 73px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  .section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── PARAM CARD ── */
+  .param-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .param-row { display: flex; flex-direction: column; gap: 6px; }
+  .param-label {
+    font-size: 11px; color: var(--muted); font-weight: 600;
+    letter-spacing: 0.05em;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .param-val {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--accent); font-weight: 600;
+  }
+  .param-row input[type=range] {
+    -webkit-appearance: none;
+    width: 100%; height: 4px;
+    background: var(--border);
+    border-radius: 2px; cursor: pointer;
+    outline: none;
+  }
+  .param-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(0,212,255,0.5);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .param-row input[type=range]:hover::-webkit-slider-thumb {
+    transform: scale(1.3);
+  }
+  .param-row input[type=number] {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 6px 10px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .param-row input[type=number]:focus { border-color: var(--accent); }
+  .range-bounds {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--muted); font-family: var(--mono);
+  }
+
+  /* Pulley selector */
+  .pulley-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pulley-btn {
+    padding: 10px 8px; border-radius: 8px;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+    color: var(--muted); cursor: pointer; text-align: center;
+    font-family: var(--font); font-size: 12px; font-weight: 600;
+    transition: all 0.2s;
+  }
+  .pulley-btn.active {
+    background: rgba(0,212,255,0.1); border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,212,255,0.15);
+  }
+  .pulley-btn .pulley-diam { font-size: 18px; font-weight: 800; display: block; }
+
+  /* ── MAIN CONTENT ── */
+  .main-content {
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 20px;
+    overflow-y: auto;
+  }
+
+  /* ── KPI STRIP ── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: var(--kpi-color, var(--accent));
+  }
+  .kpi-card:hover { border-color: var(--kpi-color, var(--accent)); }
+  .kpi-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-family: var(--mono); font-size: 22px; font-weight: 600;
+    color: var(--kpi-color, var(--accent));
+    line-height: 1;
+  }
+  .kpi-unit {
+    font-size: 11px; color: var(--muted); font-family: var(--mono);
+    margin-top: 4px;
+  }
+
+  /* ── CHARTS GRID ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .chart-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--dot-color, var(--accent));
+  }
+  .chart-wrap { position: relative; height: 200px; }
+
+  /* ── SCHEMATIC ── */
+  .schematic-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .schematic-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* ── FORMULA SECTION ── */
+  .formula-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  }
+  .formula-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .formula-title {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+  }
+  .formula-eq {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--accent3); line-height: 1.8;
+  }
+  .formula-eq span { color: var(--accent2); }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 16px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .status-indicator {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 8px var(--accent3);
+    animation: pulse 2s infinite;
+  }
+  .status-indicator.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .status-indicator.danger { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+
+  /* ── IMAGE UPLOAD ── */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .upload-zone:hover { border-color: var(--accent); color: var(--accent); }
+  .upload-zone input { display: none; }
+  .upload-zone img { max-width: 100%; border-radius: 6px; margin-top: 10px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ── TOOLTIP ── */
+  [data-tooltip] { position: relative; }
+  [data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute; bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b; border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 4px;
+    font-size: 11px; white-space: nowrap; color: var(--text);
+    pointer-events: none; opacity: 0; transition: opacity 0.2s;
+    z-index: 999;
+  }
+  [data-tooltip]:hover::after { opacity: 1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1100px) {
+    .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+    .formula-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    .app-grid { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .charts-grid { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .formula-grid { grid-template-columns: 1fr; }
+  }
+
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 4px 0;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: white; color: black; }
+    .sidebar, header { display: none; }
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>Motoréducteur TP - SI</h1>
-        
-        <div class="main-grid">
-            <!-- Colonne gauche -->
-            <div>
-                <!-- Paramètres -->
-                <div class="panel">
-                    <h2>🔧 Paramètres du Système</h2>
-                    
-                    <div class="slider-group">
-                        <div class="slider-label">
-                            <span>Tension U [V]</span>
-                            <span class="slider-value" id="val-U">9.0</span>
-                        </div>
-                        <input type="range" id="U" min="6" max="20" step="0.1" value="12">
-                    </div>
-                    
-                    <div class="slider-group">
-                        <div class="slider-label">
-                            <span>Résistance d'armature [Ω]</span>
-                            <span class="slider-value" id="val-Ra">5.0</span>
-                        </div>
-                        <input type="range" id="Ra" min="2" max="10" step="0.1" value="5">
-                    </div>
-                    
-                    <div class="slider-group">
-                        <div class="slider-label">
-                            <span>Ke = constante de vitesse [V/(rad/s)]</span>
-							
-							<span>Kt = constante de couple [N·m/A]</span>
-                            <span class="slider-value" id="val-K">0.05000</span>
-                        </div>
-                        <input type="range" id="K" min="0.01" max="0.2" step="0.001" value="0.05">
-                    </div>
-                    
-                    <div class="slider-group">
-                        <div class="slider-label">
-                            <span>Rapport du Réducteur [R]</span>
-                            <span class="slider-value" id="val-i">20</span>
-                        </div>
-                        <input type="range" id="i" min="2" max="100" step="1" value="20">
-                    </div>
-                    
-                    <div class="slider-group">
-                        <div class="slider-label">
-                            <span>Frottement visqueux [N·m·s/rad]</span>
-                            <span class="slider-value" id="val-bf">0.00010</span>
-                        </div>
-                        <input type="range" id="bf" min="0.00001" max="0.001" step="0.00001" value="0.0001">
-                    </div>
-                    
-                    <div class="slider-group">
-                        <div class="slider-label">
-                            <span>Masse m [kg]</span>
-                            <span class="slider-value" id="val-m">0.30</span>
-                        </div>
-                        <input type="range" id="m" min="0" max="3" step="0.01" value="0.3">
-                    </div>
-                    
-                    <div class="info-box" id="rendement-info">
-                        η (m=0.30kg) = 0.0% (Grande poulie)
-                    </div>
-                </div>
-                
-                <!-- Image du banc -->
-                <div class="panel" style="margin-top: 20px;">
-                    <h2>Banc Expérimental</h2>
-                    <div class="system-info">
-                        <p>• Motoréducteur DC</p>
-                        <p>• Poulie double (Ø 6cm / 12cm)</p>
-                        <p>• Ficelle + Masse variable (0-3 kg)</p>
-                        <p>• Mesure du rendement</p>
-                    </div>
-                    
-                    <div class="image-upload">
-                        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
-                            📁 Charger Image
-                        </button>
-                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
-                    </div>
-                    
-                    <div class="image-container" id="imageContainer">
-                        <span class="placeholder-text">Aucune image chargée</span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Colonne droite - Graphiques -->
-            <div>
-                <div class="panel">
-                    <h2 style="text-align: center; font-size: 1.3em;">📊 Résultats de Simulation</h2>
-                </div>
-                
-                <div class="chart-container">
-                    <div class="chart-title">Rendement en fonction de la charge</div>
-                    <canvas id="chartRendement"></canvas>
-                </div>
-                
-                <div class="chart-container">
-                    <div class="chart-title">Puissance électrique consommée</div>
-                    <canvas id="chartPelec"></canvas>
-                </div>
-                
-                <div class="chart-container">
-                    <div class="chart-title">Puissance mécanique utile</div>
-                    <canvas id="chartPmeca"></canvas>
-                </div>
-            </div>
+
+<header>
+  <div class="header-left">
+    <div class="header-logo">M</div>
+    <div>
+      <div class="header-title">Motoréducteur DC</div>
+      <div class="header-subtitle">Travaux Pratiques · Sciences de l'Ingénieur</div>
+    </div>
+  </div>
+  <div class="header-badge">Séquence 4</div>
+</header>
+
+<div class="app-grid">
+
+  <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+  <aside class="sidebar">
+
+    <div>
+      <div class="section-label">Moteur DC</div>
+      <div class="param-block">
+
+        <div class="param-row">
+          <div class="param-label">
+            Tension d'alimentation U
+            <span class="param-val" id="lbl-U">9.0 V</span>
+          </div>
+          <input type="range" id="sl-U" min="3" max="24" step="0.5" value="9">
+          <div class="range-bounds"><span>3 V</span><span>24 V</span></div>
         </div>
+
+        <div class="param-row">
+          <div class="param-label">
+            Résistance d'armature Rₐ
+            <span class="param-val" id="lbl-Ra">5.0 Ω</span>
+          </div>
+          <input type="range" id="sl-Ra" min="0.5" max="20" step="0.5" value="5">
+          <div class="range-bounds"><span>0.5 Ω</span><span>20 Ω</span></div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-label">
+            Ke = Kt (constante)
+            <span class="param-val" id="lbl-K">0.0500 V·s/rad</span>
+          </div>
+          <input type="range" id="sl-K" min="0.005" max="0.5" step="0.005" value="0.05">
+          <div class="range-bounds"><span>0.005</span><span>0.5</span></div>
+        </div>
+
+        <div class="param-row">
+          <div class="param-label">
+            Frottement visqueux f
+            <span class="param-val" id="lbl-f">1.0×10⁻⁴</span>
+          </div>
+          <input type="range" id="sl-f" min="0" max="0.001" step="0.00001" value="0.0001">
+          <div class="range-bounds"><span>0</span><span>10⁻³</span></div>
+        </div>
+
+      </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <script>
-        // Constantes
-        const d_petit = 0.06;
-        const d_grand = 0.12;
-        const g = 9.81;
-        
-        // Fonction de calcul du rendement AVEC LIMITES STRICTES
-        function calculRendement(masse, d, U, Ra, K, i, bf) {
-            if (masse < 0.01) return { eta: 0, Pelec: 0, Pmeca: 0 };
-            
-            const Tr = masse * g * (d / 2) / i;
-            const a = K + (Ra * bf / K);
-            const b = (Ra * Tr / K) - U;
-            
-            if (Math.abs(a) < 1e-10) return { eta: 0, Pelec: 0, Pmeca: 0 };
-            
-            let omega = -b / a;
-            if (omega < 0 || omega > 500) return { eta: 0, Pelec: 0, Pmeca: 0 };
-            
-            const Ia = (Tr + bf * omega) / K;
-            if (Ia < 0 || Ia > 50) return { eta: 0, Pelec: 0, Pmeca: 0 };
-            
-            const v = omega * (d / 2) / i;
-            const Pelec = Math.min(U * Ia, 45);
-            const Pmeca = Math.min(masse * g * v, 25);
-            const eta = Pelec > 1e-6 ? Math.min(100 * Pmeca / Pelec, 100) : 0;
-            
-            return { 
-                eta: Math.max(0, eta), 
-                Pelec: Math.max(0, Pelec), 
-                Pmeca: Math.max(0, Pmeca) 
-            };
+    <div>
+      <div class="section-label">Réducteur</div>
+      <div class="param-block">
+        <div class="param-row">
+          <div class="param-label">
+            Rapport de réduction R
+            <span class="param-val" id="lbl-R">20</span>
+          </div>
+          <input type="range" id="sl-R" min="1" max="100" step="1" value="20">
+          <div class="range-bounds"><span>1</span><span>100</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Charge</div>
+      <div class="param-block">
+
+        <div class="param-row">
+          <div class="param-label">
+            Masse m
+            <span class="param-val" id="lbl-m">0.30 kg</span>
+          </div>
+          <input type="range" id="sl-m" min="0" max="3" step="0.05" value="0.3">
+          <div class="range-bounds"><span>0 kg</span><span>3 kg</span></div>
+        </div>
+
+        <div>
+          <div class="param-label" style="margin-bottom:10px;">Choix de la poulie</div>
+          <div class="pulley-selector">
+            <button class="pulley-btn active" id="btn-small" onclick="selectPulley('small')">
+              <span class="pulley-diam">Ø 6</span>
+              Petite · r = 3 cm
+            </button>
+            <button class="pulley-btn" id="btn-large" onclick="selectPulley('large')">
+              <span class="pulley-diam">Ø 12</span>
+              Grande · r = 6 cm
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Photo du banc</div>
+      <label class="upload-zone" id="upload-label">
+        <input type="file" id="img-upload" accept="image/*">
+        <div id="upload-placeholder">📷 Cliquer pour charger une photo du banc expérimental</div>
+        <img id="preview-img" style="display:none">
+      </label>
+    </div>
+
+  </aside>
+
+  <!-- ═══════════════════ MAIN ═══════════════════ -->
+  <main class="main-content">
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <div class="status-indicator" id="status-dot"></div>
+      <span id="status-text" style="font-weight:600;">Système opérationnel</span>
+      <span style="color:var(--muted);">|</span>
+      <span id="status-detail" style="color:var(--muted);">Calcul en temps réel</span>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi-card" style="--kpi-color:var(--accent)" data-tooltip="Vitesse de rotation du moteur">
+        <div class="kpi-label">ω moteur</div>
+        <div class="kpi-value" id="kpi-om">—</div>
+        <div class="kpi-unit">rad/s</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:#818cf8" data-tooltip="Vitesse de rotation en sortie du réducteur">
+        <div class="kpi-label">ω sortie</div>
+        <div class="kpi-value" id="kpi-os">—</div>
+        <div class="kpi-unit">rad/s</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--accent2)" data-tooltip="Courant absorbé par le moteur">
+        <div class="kpi-label">Courant I</div>
+        <div class="kpi-value" id="kpi-I">—</div>
+        <div class="kpi-unit">A</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:#f472b6" data-tooltip="Puissance électrique consommée">
+        <div class="kpi-label">P électrique</div>
+        <div class="kpi-value" id="kpi-Pe">—</div>
+        <div class="kpi-unit">W</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--accent3)" data-tooltip="Rendement global du système">
+        <div class="kpi-label">Rendement η</div>
+        <div class="kpi-value" id="kpi-eta">—</div>
+        <div class="kpi-unit">%</div>
+      </div>
+    </div>
+
+    <!-- SCHEMATIC -->
+    <div class="schematic-card">
+      <div class="schematic-title">🔌 Schéma du système</div>
+      <canvas id="schematic" height="140" style="width:100%;border-radius:6px;"></canvas>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="--dot-color:var(--accent3)"></span>
+          Rendement η en fonction de m
+        </div>
+        <div class="chart-wrap"><canvas id="chart-eta"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="--dot-color:var(--accent)"></span>
+          Vitesse moteur ω(m)
+        </div>
+        <div class="chart-wrap"><canvas id="chart-omega"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="--dot-color:#f472b6"></span>
+          Puissance électrique P<sub>elec</sub>(m)
+        </div>
+        <div class="chart-wrap"><canvas id="chart-Pe"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <span class="chart-dot" style="--dot-color:var(--accent2)"></span>
+          Puissance mécanique utile P<sub>mec</sub>(m)
+        </div>
+        <div class="chart-wrap"><canvas id="chart-Pm"></canvas></div>
+      </div>
+
+    </div>
+
+    <!-- FORMULAS -->
+    <div>
+      <div class="section-label">Modèle mathématique</div>
+      <div class="formula-grid">
+        <div class="formula-card">
+          <div class="formula-title">Équation électrique</div>
+          <div class="formula-eq">
+            U = <span>Rₐ</span>·I + <span>Ke</span>·ω<br>
+            I = (U − Ke·ω) / Rₐ
+          </div>
+        </div>
+        <div class="formula-card">
+          <div class="formula-title">Équation mécanique</div>
+          <div class="formula-eq">
+            <span>Kt</span>·I = T_charge/<span>R</span> + f·ω<br>
+            ω = (U − Rₐ·m·g·r / (R·Kt)) / (Rₐ·f/Kt + Ke)
+          </div>
+        </div>
+        <div class="formula-card">
+          <div class="formula-title">Puissances & rendement</div>
+          <div class="formula-eq">
+            P_élec = <span>U</span>·I<br>
+            P_mec = m·g·r·ω / <span>R</span><br>
+            η = P_mec / P_élec
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── CONSTANTS ──────────────────────────────────
+const g = 9.81;
+
+// ── STATE ──────────────────────────────────────
+const state = {
+  U: 9, Ra: 5, K: 0.05, f: 0.0001,
+  R: 20, m: 0.3, r: 0.03
+};
+
+// ── PHYSICS ────────────────────────────────────
+function compute(m, s = state) {
+  const { U, Ra, K, f, R, r } = s;
+  // omega = (U - Ra*m*g*r/(R*K)) / (Ra*f/K + K)
+  const denom = Ra * f / K + K;
+  const omega = (U - Ra * m * g * r / (R * K)) / denom;
+  if (omega <= 0) return null; // stalled
+  const I = (U - K * omega) / Ra;
+  if (I < 0) return null;
+  const Pe = U * I;
+  const Pm = m * g * r * omega / R;
+  const eta = Pe > 0 ? (Pm / Pe) * 100 : 0;
+  const omegaOut = omega / R;
+  return { omega, omegaOut, I, Pe, Pm, eta };
+}
+
+function maxMass(s = state) {
+  // stall when omega = 0 → U = Ra*m*g*r/(R*K) → m = U*R*K/(Ra*g*r)
+  return s.U * s.R * s.K / (s.Ra * g * s.r);
+}
+
+// ── PULLEY ─────────────────────────────────────
+function selectPulley(p) {
+  state.r = p === 'small' ? 0.03 : 0.06;
+  document.getElementById('btn-small').classList.toggle('active', p === 'small');
+  document.getElementById('btn-large').classList.toggle('active', p === 'large');
+  update();
+}
+
+// ── SLIDERS ────────────────────────────────────
+function bindSlider(id, key, fmt) {
+  const sl = document.getElementById(id);
+  const lbl = document.getElementById('lbl-' + key);
+  sl.addEventListener('input', () => {
+    state[key] = parseFloat(sl.value);
+    lbl.textContent = fmt(state[key]);
+    update();
+  });
+}
+bindSlider('sl-U',  'U',  v => v.toFixed(1) + ' V');
+bindSlider('sl-Ra', 'Ra', v => v.toFixed(1) + ' Ω');
+bindSlider('sl-K',  'K',  v => v.toFixed(4) + ' V·s/rad');
+bindSlider('sl-f',  'f',  v => {
+  if (v === 0) return '0';
+  const e = Math.floor(Math.log10(v));
+  return (v / Math.pow(10, e)).toFixed(1) + '×10' + superscript(e);
+});
+bindSlider('sl-R',  'R',  v => v.toFixed(0));
+bindSlider('sl-m',  'm',  v => v.toFixed(2) + ' kg');
+
+function superscript(n) {
+  const map = {'-':'\u207B','0':'\u2070','1':'\u00B9','2':'\u00B2','3':'\u00B3','4':'\u2074','5':'\u2075','6':'\u2076','7':'\u2077','8':'\u2078','9':'\u2079'};
+  return String(n).split('').map(c => map[c] || c).join('');
+}
+
+// ── IMAGE UPLOAD ────────────────────────────────
+document.getElementById('img-upload').addEventListener('change', function() {
+  const f = this.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('preview-img');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    document.getElementById('upload-placeholder').style.display = 'none';
+  };
+  reader.readAsDataURL(f);
+});
+
+// ── CHARTS ─────────────────────────────────────
+const chartDefaults = {
+  responsive: true, maintainAspectRatio: false,
+  animation: { duration: 300 },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: '#1a2235',
+      borderColor: '#243048',
+      borderWidth: 1,
+      titleFont: { family: "'JetBrains Mono', monospace" },
+      bodyFont:  { family: "'JetBrains Mono', monospace" },
+    }
+  },
+  scales: {
+    x: {
+      grid: { color: '#1e2d44' },
+      ticks: { color: '#64748b', font: { family: "'JetBrains Mono', monospace", size: 10 } },
+      title: { display: true, text: 'Masse m [kg]', color: '#64748b', font: { size: 11 } }
+    },
+    y: {
+      grid: { color: '#1e2d44' },
+      ticks: { color: '#64748b', font: { family: "'JetBrains Mono', monospace", size: 10 } }
+    }
+  }
+};
+
+function makeChart(id, color, label, unit) {
+  const ctx = document.getElementById(id).getContext('2d');
+  return new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label,
+        data: [],
+        borderColor: color,
+        backgroundColor: color + '18',
+        borderWidth: 2,
+        pointRadius: 0,
+        fill: true,
+        tension: 0.4,
+      }]
+    },
+    options: {
+      ...chartDefaults,
+      scales: {
+        ...chartDefaults.scales,
+        y: {
+          ...chartDefaults.scales.y,
+          title: { display: true, text: unit, color: '#64748b', font: { size: 11 } }
         }
-        
-        // Générer les données
-        function generateData() {
-            const U = parseFloat(document.getElementById('U').value);
-            const Ra = parseFloat(document.getElementById('Ra').value);
-            const K = parseFloat(document.getElementById('K').value);
-            const i = parseFloat(document.getElementById('i').value);
-            const bf = parseFloat(document.getElementById('bf').value);
-            
-            const masses = [];
-            const etaPetit = [];
-            const etaGrand = [];
-            const pelecPetit = [];
-            const pelecGrand = [];
-            const pmecaPetit = [];
-            const pmecaGrand = [];
-            
-            for (let m = 0.05; m <= 3.0; m += 0.04) {
-                const resPetit = calculRendement(m, d_petit, U, Ra, K, i, bf);
-                const resGrand = calculRendement(m, d_grand, U, Ra, K, i, bf);
-                
-                masses.push(m.toFixed(2));
-                etaPetit.push(resPetit.eta);
-                etaGrand.push(resGrand.eta);
-                pelecPetit.push(resPetit.Pelec);
-                pelecGrand.push(resGrand.Pelec);
-                pmecaPetit.push(resPetit.Pmeca);
-                pmecaGrand.push(resGrand.Pmeca);
-            }
-            
-            return { masses, etaPetit, etaGrand, pelecPetit, pelecGrand, pmecaPetit, pmecaGrand };
-        }
-        
-        // Créer les graphiques
-        let chartRendement, chartPelec, chartPmeca;
-        
-        function initCharts() {
-            const data = generateData();
-            
-            // Configuration commune pour bloquer les échelles
-            Chart.defaults.scales.linear.min = 0;
-            Chart.defaults.animation = false;
-            
-            // Graphique Rendement
-            const ctxRendement = document.getElementById('chartRendement').getContext('2d');
-            chartRendement = new Chart(ctxRendement, {
-                type: 'line',
-                data: {
-                    labels: data.masses,
-                    datasets: [
-                        {
-                            label: 'Petite poulie (Ø 6cm)',
-                            data: data.etaPetit,
-                            borderColor: '#2563eb',
-                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                            borderWidth: 2,
-                            tension: 0.4,
-                            pointRadius: 0
-                        },
-                        {
-                            label: 'Grande poulie (Ø 12cm)',
-                            data: data.etaGrand,
-                            borderColor: '#dc2626',
-                            backgroundColor: 'rgba(220, 38, 38, 0.1)',
-                            borderWidth: 2,
-                            tension: 0.4,
-                            pointRadius: 0
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: true, position: 'top' }
-                    },
-                    scales: {
-                        y: { 
-                            title: { display: true, text: 'Rendement η [%]' },
-                            min: 0,
-                            max: 100,
-                            ticks: { stepSize: 10 }
-                        }
-                    }
-                }
-            });
-            
-            // Graphique Puissance électrique
-            const ctxPelec = document.getElementById('chartPelec').getContext('2d');
-            chartPelec = new Chart(ctxPelec, {
-                type: 'line',
-                data: {
-                    labels: data.masses,
-                    datasets: [
-                        {
-                            label: 'Pelec Petite poulie',
-                            data: data.pelecPetit,
-                            borderColor: '#2563eb',
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            tension: 0.4,
-                            pointRadius: 0
-                        },
-                        {
-                            label: 'Pelec Grande poulie',
-                            data: data.pelecGrand,
-                            borderColor: '#dc2626',
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            tension: 0.4,
-                            pointRadius: 0
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: true, position: 'top' }
-                    },
-                    scales: {
-                        y: { 
-                            title: { display: true, text: 'Puissance Électrique [W]' },
-                            min: 0,
-                            max: 50,
-                            ticks: { stepSize: 5 }
-                        }
-                    }
-                }
-            });
-            
-            // Graphique Puissance mécanique
-            const ctxPmeca = document.getElementById('chartPmeca').getContext('2d');
-            chartPmeca = new Chart(ctxPmeca, {
-                type: 'line',
-                data: {
-                    labels: data.masses,
-                    datasets: [
-                        {
-                            label: 'Pmeca Petite poulie',
-                            data: data.pmecaPetit,
-                            borderColor: '#2563eb',
-                            borderWidth: 2,
-                            borderDash: [2, 2],
-                            tension: 0.4,
-                            pointRadius: 0
-                        },
-                        {
-                            label: 'Pmeca Grande poulie',
-                            data: data.pmecaGrand,
-                            borderColor: '#dc2626',
-                            borderWidth: 2,
-                            borderDash: [2, 2],
-                            tension: 0.4,
-                            pointRadius: 0
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: true, position: 'top' }
-                    },
-                    scales: {
-                        y: { 
-                            title: { display: true, text: 'Puissance Mécanique [W]' },
-                            min: 0,
-                            max: 30,
-                            ticks: { stepSize: 3 }
-                        }
-                    }
-                }
-            });
-            
-            updateCurrentPoint();
-        }
-        
-        function updateCharts() {
-            const data = generateData();
-            
-            // Mise à jour SANS réinitialiser les options
-            chartRendement.data.datasets[0].data = data.etaPetit;
-            chartRendement.data.datasets[1].data = data.etaGrand;
-            chartRendement.update('none');
-            
-            chartPelec.data.datasets[0].data = data.pelecPetit;
-            chartPelec.data.datasets[1].data = data.pelecGrand;
-            chartPelec.update('none');
-            
-            chartPmeca.data.datasets[0].data = data.pmecaPetit;
-            chartPmeca.data.datasets[1].data = data.pmecaGrand;
-            chartPmeca.update('none');
-            
-            updateCurrentPoint();
-        }
-        
-        function updateCurrentPoint() {
-            const U = parseFloat(document.getElementById('U').value);
-            const Ra = parseFloat(document.getElementById('Ra').value);
-            const K = parseFloat(document.getElementById('K').value);
-            const i = parseFloat(document.getElementById('i').value);
-            const bf = parseFloat(document.getElementById('bf').value);
-            const m = parseFloat(document.getElementById('m').value);
-            
-            const resGrand = calculRendement(m, d_grand, U, Ra, K, i, bf);
-            document.getElementById('rendement-info').textContent = 
-                `η (m=${m.toFixed(2)}kg) = ${resGrand.eta.toFixed(1)}% (Grande poulie)`;
-        }
-        
-        // Event listeners pour les sliders
-        const sliders = ['U', 'Ra', 'K', 'i', 'bf', 'm'];
-        sliders.forEach(id => {
-            const slider = document.getElementById(id);
-            const valueDisplay = document.getElementById('val-' + id);
-            
-            slider.addEventListener('input', function() {
-                const val = parseFloat(this.value);
-                const step = parseFloat(this.step);
-                const decimals = step < 0.01 ? 5 : step < 1 ? 2 : 0;
-                valueDisplay.textContent = val.toFixed(decimals);
-                
-                if (id === 'm') {
-                    updateCurrentPoint();
-                } else {
-                    updateCharts();
-                }
-            });
-        });
-        
-        // Gestion du chargement d'image
-        document.getElementById('fileInput').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    const container = document.getElementById('imageContainer');
-                    container.innerHTML = `<img src="${event.target.result}" alt="Banc expérimental">`;
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-        
-        // Initialiser les graphiques au chargement
-        window.addEventListener('load', initCharts);
-    </script>
+      }
+    }
+  });
+}
+
+const charts = {
+  eta:   makeChart('chart-eta',   '#7fff6b', 'Rendement η',    'η [%]'),
+  omega: makeChart('chart-omega', '#00d4ff', 'Vitesse moteur', 'ω [rad/s]'),
+  Pe:    makeChart('chart-Pe',    '#f472b6', 'P électrique',   'P [W]'),
+  Pm:    makeChart('chart-Pm',    '#ff6b35', 'P mécanique',    'P [W]'),
+};
+
+// ── SCHEMATIC ──────────────────────────────────
+const sch = document.getElementById('schematic');
+sch.width = sch.offsetWidth || 800;
+
+function drawSchematic() {
+  const c = sch.getContext('2d');
+  const W = sch.width, H = sch.height;
+  c.clearRect(0, 0, W, H);
+
+  // Background
+  c.fillStyle = '#0d1525';
+  c.fillRect(0, 0, W, H);
+
+  const colors = {
+    line:   '#243048',
+    accent: '#00d4ff',
+    orange: '#ff6b35',
+    green:  '#7fff6b',
+    text:   '#94a3b8',
+    white:  '#e2e8f0',
+  };
+
+  const res = compute(state.m) || { omega: 0, I: 0, Pe: 0, Pm: 0, eta: 0 };
+  const mmax = maxMass();
+
+  // ── Source ──
+  const sx = 40, sy = 70, sw = 60, sh = 40;
+  c.strokeStyle = colors.accent;
+  c.lineWidth = 1.5;
+  c.strokeRect(sx, sy, sw, sh);
+  c.fillStyle = colors.accent + '15';
+  c.fillRect(sx, sy, sw, sh);
+  c.fillStyle = colors.accent;
+  c.font = 'bold 11px JetBrains Mono, monospace';
+  c.textAlign = 'center';
+  c.fillText(state.U + ' V', sx + sw/2, sy + sh/2 + 4);
+  c.fillStyle = colors.text;
+  c.font = '9px Exo 2, sans-serif';
+  c.fillText('ALIM', sx + sw/2, sy - 6);
+
+  // ── Wire from source to motor ──
+  c.beginPath();
+  c.strokeStyle = colors.line;
+  c.lineWidth = 2;
+  c.moveTo(sx + sw, sy + sh/2);
+  c.lineTo(sx + sw + 30, sy + sh/2);
+  c.stroke();
+  // Current label
+  if (res.I > 0) {
+    c.fillStyle = colors.orange;
+    c.font = '10px JetBrains Mono, monospace';
+    c.textAlign = 'center';
+    c.fillText('I = ' + res.I.toFixed(3) + ' A', sx + sw + 15, sy + sh/2 - 8);
+  }
+
+  // ── Motor ──
+  const mx = sx + sw + 30, my = 50, mw = 80, mh = 60;
+  c.strokeStyle = colors.orange;
+  c.lineWidth = 1.5;
+  c.strokeRect(mx, my, mw, mh);
+  c.fillStyle = colors.orange + '15';
+  c.fillRect(mx, my, mw, mh);
+  c.fillStyle = colors.orange;
+  c.font = 'bold 11px Exo 2, sans-serif';
+  c.textAlign = 'center';
+  c.fillText('MOTEUR DC', mx + mw/2, my + mh/2 - 5);
+  c.font = '9px JetBrains Mono, monospace';
+  c.fillText('Rₐ = ' + state.Ra + ' Ω', mx + mw/2, my + mh/2 + 8);
+
+  // ── Shaft arrow ──
+  const shx = mx + mw;
+  c.beginPath();
+  c.strokeStyle = colors.accent;
+  c.lineWidth = 2;
+  c.moveTo(shx, my + mh/2);
+  c.lineTo(shx + 30, my + mh/2);
+  c.stroke();
+  // Arrow head
+  c.beginPath();
+  c.fillStyle = colors.accent;
+  c.moveTo(shx + 30, my + mh/2 - 5);
+  c.lineTo(shx + 40, my + mh/2);
+  c.lineTo(shx + 30, my + mh/2 + 5);
+  c.fill();
+  c.fillStyle = colors.text;
+  c.font = '9px Exo 2, sans-serif';
+  c.textAlign = 'center';
+  c.fillText('ω=' + (res.omega>0?res.omega.toFixed(0):'—') + ' r/s', shx + 20, my + mh/2 - 9);
+
+  // ── Réducteur ──
+  const rx = shx + 40, ry = 45, rw = 70, rh = 70;
+  c.strokeStyle = '#818cf8';
+  c.lineWidth = 1.5;
+  c.strokeRect(rx, ry, rw, rh);
+  c.fillStyle = '#818cf820';
+  c.fillRect(rx, ry, rw, rh);
+  c.fillStyle = '#818cf8';
+  c.font = 'bold 11px Exo 2, sans-serif';
+  c.textAlign = 'center';
+  c.fillText('RÉDUCTEUR', rx + rw/2, ry + rh/2 - 5);
+  c.font = '9px JetBrains Mono, monospace';
+  c.fillText('R = ' + state.R, rx + rw/2, ry + rh/2 + 8);
+
+  // ── Shaft out ──
+  const sox = rx + rw;
+  c.beginPath();
+  c.strokeStyle = colors.green;
+  c.lineWidth = 2;
+  c.moveTo(sox, ry + rh/2);
+  c.lineTo(sox + 30, ry + rh/2);
+  c.stroke();
+  c.beginPath();
+  c.fillStyle = colors.green;
+  c.moveTo(sox + 30, ry + rh/2 - 5);
+  c.lineTo(sox + 40, ry + rh/2);
+  c.lineTo(sox + 30, ry + rh/2 + 5);
+  c.fill();
+  c.fillStyle = colors.text;
+  c.font = '9px Exo 2, sans-serif';
+  c.textAlign = 'center';
+  c.fillText('ω/' + state.R, sox + 20, ry + rh/2 - 9);
+
+  // ── Poulie ──
+  const px = sox + 40, py = ry + rh/2;
+  const pr = state.r === 0.03 ? 16 : 28;
+  c.beginPath();
+  c.arc(px + pr, py, pr, 0, Math.PI * 2);
+  c.strokeStyle = colors.green;
+  c.lineWidth = 2;
+  c.stroke();
+  c.fillStyle = colors.green + '15';
+  c.fill();
+  c.fillStyle = colors.green;
+  c.font = 'bold 9px Exo 2, sans-serif';
+  c.textAlign = 'center';
+  c.fillText('r=' + (state.r * 100).toFixed(0) + 'cm', px + pr, py + 3);
+
+  // ── String + Mass ──
+  const strx = px + pr * 2 + 2;
+  c.beginPath();
+  c.moveTo(strx, py);
+  c.lineTo(strx, py + 50);
+  c.strokeStyle = colors.line;
+  c.lineWidth = 1.5;
+  c.stroke();
+  // Mass block
+  const mby = py + 50, mbw = 40, mbh = 24;
+  c.fillStyle = '#243048';
+  c.strokeStyle = '#94a3b8';
+  c.lineWidth = 1;
+  c.fillRect(strx - mbw/2, mby, mbw, mbh);
+  c.strokeRect(strx - mbw/2, mby, mbw, mbh);
+  c.fillStyle = '#e2e8f0';
+  c.font = 'bold 10px JetBrains Mono, monospace';
+  c.textAlign = 'center';
+  c.fillText(state.m.toFixed(2)+'kg', strx, mby + mbh/2 + 3);
+
+  // ── Efficiency bar (far right) ──
+  const bx = W - 130, bh_full = 100, bw_bar = 24, by = 20;
+  c.fillStyle = '#243048';
+  c.fillRect(bx, by, bw_bar, bh_full);
+  const etaFrac = Math.min(1, Math.max(0, (res.eta || 0) / 100));
+  const barColor = etaFrac > 0.5 ? colors.green : etaFrac > 0.2 ? '#fbbf24' : '#f87171';
+  c.fillStyle = barColor + '30';
+  c.fillRect(bx, by + bh_full * (1 - etaFrac), bw_bar, bh_full * etaFrac);
+  c.fillStyle = barColor;
+  c.fillRect(bx, by + bh_full * (1 - etaFrac) - 2, bw_bar, 2);
+
+  c.fillStyle = barColor;
+  c.font = 'bold 14px JetBrains Mono, monospace';
+  c.textAlign = 'center';
+  c.fillText((res.eta || 0).toFixed(1) + '%', bx + bw_bar/2, by + bh_full + 18);
+  c.fillStyle = colors.text;
+  c.font = '9px Exo 2, sans-serif';
+  c.fillText('η', bx + bw_bar/2, by - 5);
+
+  // P values
+  c.fillStyle = '#f472b6';
+  c.font = '9px JetBrains Mono, monospace';
+  c.textAlign = 'left';
+  c.fillText('P_e = ' + (res.Pe||0).toFixed(2) + ' W', bx + bw_bar + 8, by + 16);
+  c.fillStyle = colors.orange;
+  c.fillText('P_m = ' + (res.Pm||0).toFixed(2) + ' W', bx + bw_bar + 8, by + 30);
+}
+
+// ── KPIs & STATUS ──────────────────────────────
+function updateKPIs(res, mmax) {
+  const dot  = document.getElementById('status-dot');
+  const stxt = document.getElementById('status-text');
+  const sdet = document.getElementById('status-detail');
+
+  if (!res) {
+    ['kpi-om','kpi-os','kpi-I','kpi-Pe','kpi-eta'].forEach(id =>
+      document.getElementById(id).textContent = '—'
+    );
+    dot.className = 'status-indicator danger';
+    stxt.textContent = 'Moteur calé — charge trop lourde';
+    sdet.textContent = 'Masse max : ' + mmax.toFixed(2) + ' kg (Ø ' + (state.r*100).toFixed(0) + 'cm)';
+    return;
+  }
+
+  document.getElementById('kpi-om').textContent = res.omega.toFixed(1);
+  document.getElementById('kpi-os').textContent = res.omegaOut.toFixed(2);
+  document.getElementById('kpi-I').textContent  = res.I.toFixed(3);
+  document.getElementById('kpi-Pe').textContent = res.Pe.toFixed(2);
+  document.getElementById('kpi-eta').textContent= res.eta.toFixed(1);
+
+  if (res.eta < 10) {
+    dot.className = 'status-indicator warn';
+    stxt.textContent = 'Rendement très faible';
+    sdet.textContent = 'η = ' + res.eta.toFixed(1) + '% — pertes importantes dans le moteur';
+  } else {
+    dot.className = 'status-indicator';
+    stxt.textContent = 'Système opérationnel';
+    sdet.textContent = 'Masse max avant calage : ' + mmax.toFixed(2) + ' kg (Ø ' + (state.r*100).toFixed(0) + 'cm)';
+  }
+}
+
+// ── UPDATE ALL ─────────────────────────────────
+function update() {
+  const res   = compute(state.m);
+  const mmax  = maxMass();
+
+  updateKPIs(res, mmax);
+
+  // Generate curve data
+  const N = 80;
+  const mArr = Array.from({length: N+1}, (_, i) => parseFloat((i / N * Math.min(mmax * 1.05, 3)).toFixed(3)));
+  const labels = mArr.map(v => v.toFixed(2));
+
+  const etaArr   = mArr.map(m => { const r = compute(m); return r ? parseFloat(r.eta.toFixed(2))   : null; });
+  const omArr    = mArr.map(m => { const r = compute(m); return r ? parseFloat(r.omega.toFixed(2)) : null; });
+  const PeArr    = mArr.map(m => { const r = compute(m); return r ? parseFloat(r.Pe.toFixed(3))    : null; });
+  const PmArr    = mArr.map(m => { const r = compute(m); return r ? parseFloat(r.Pm.toFixed(3))    : null; });
+
+  function setChart(ch, lbs, data) {
+    ch.data.labels = lbs;
+    ch.data.datasets[0].data = data;
+    ch.update('none');
+  }
+  setChart(charts.eta,   labels, etaArr);
+  setChart(charts.omega, labels, omArr);
+  setChart(charts.Pe,    labels, PeArr);
+  setChart(charts.Pm,    labels, PmArr);
+
+  // Redraw schematic
+  sch.width = sch.parentElement.clientWidth;
+  drawSchematic();
+}
+
+// ── RESIZE ─────────────────────────────────────
+window.addEventListener('resize', () => {
+  sch.width = sch.parentElement.clientWidth;
+  drawSchematic();
+});
+
+// ── INIT ───────────────────────────────────────
+update();
+</script>
 </body>
 </html>
